@@ -1,0 +1,47 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Original purple → pink → blue gradient -->
+    <linearGradient id="gradVika" x1="0" y1="0" x2="1024" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0"   stop-color="#8B5CF6"/>
+      <stop offset="0.5" stop-color="#EC4899"/>
+      <stop offset="1"   stop-color="#3B82F6"/>
+    </linearGradient>
+
+    <!-- Mask: the three overlapping circles forming the V -->
+    <mask id="maskVika" maskUnits="userSpaceOnUse">
+      <rect width="1024" height="1024" fill="black"/>
+      <g fill="white" opacity="0.86">
+        <!-- r = 220; centers: (248,442), (776,442), (512,706) -->
+        <circle cx="248" cy="442" r="220"/>
+        <circle cx="776" cy="442" r="220"/>
+        <circle cx="512" cy="706" r="220"/>
+      </g>
+    </mask>
+  </defs>
+
+  <!-- Gradient clipped to the three circles -->
+  <rect width="1024" height="1024" fill="url(#gradVika)" mask="url(#maskVika)"/>
+
+  <!-- Segmentation arcs: SAME placement and +30% span, shifted DOWN by 24 px; convex (bulging upward) -->
+  <g stroke="white" stroke-opacity="0.95" stroke-width="6" fill="none" stroke-linecap="round" shape-rendering="geometricPrecision">
+
+    <!-- ===== LEFT circle (cx=248, cy=442) ===== -->
+    <!-- Original Y: 284.5 / 299.5 / 314.5 → +24 → 308.5 / 323.5 / 338.5 -->
+    <!-- Original +30% spans preserved -->
+    <path d="M 83.2 308.5 A 210 210 0 0 1 412.8 308.5"/>
+    <path d="M 97.6 323.5 A 190 190 0 0 1 398.4 323.5"/>
+    <path d="M 112.9 338.5 A 170 170 0 0 1 383.1 338.5"/>
+
+    <!-- ===== RIGHT circle (cx=776, cy=442) ===== -->
+    <!-- Y: 308.5 / 323.5 / 338.5 -->
+    <path d="M 611.2 308.5 A 210 210 0 0 1 940.8 308.5"/>
+    <path d="M 625.6 323.5 A 190 190 0 0 1 926.4 323.5"/>
+    <path d="M 640.9 338.5 A 170 170 0 0 1 911.1 338.5"/>
+
+    <!-- ===== BOTTOM circle (cx=512, cy=706) ===== -->
+    <!-- Original Y: 548.5 / 563.5 / 578.5 → +24 → 572.5 / 587.5 / 602.5 -->
+    <path d="M 347.2 572.5 A 210 210 0 0 1 676.8 572.5"/>
+    <path d="M 361.6 587.5 A 190 190 0 0 1 662.4 587.5"/>
+    <path d="M 376.9 602.5 A 170 170 0 0 1 647.1 602.5"/>
+  </g>
+</svg>
