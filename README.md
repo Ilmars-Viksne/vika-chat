@@ -39,9 +39,8 @@ A robust, extensible, and production-ready three-panel chat application built wi
   - Full-text search across conversation titles or message content.
   - Fuzzy search with an adjustable similarity threshold.
   - Filter by message role (User/Assistant) and date range.
-- **Pluggable Architecture**:
-  - The UI is decoupled from the chat logic via a protocol (`IConversationEngine`).
-  - Easily swap the included `DemoConversationEngine` with your own, for example, one that connects to a real AI API.
+- **Context-Aware Pluggable Engine**:
+  - The UI is decoupled from the chat logic. The engine receives the **entire conversation history**, enabling the creation of powerful, stateful backends that can connect to real AI models (GPT, Llama, Gemini, etc.).
 - **Extensible and Object-Oriented Design**:
   - The main `VikaUI` class is designed to be subclassed.
   - Developers can override specific methods (e.g., `_setup_left_panel`) to customize the UI without modifying the core code.
@@ -58,7 +57,7 @@ A robust, extensible, and production-ready three-panel chat application built wi
 
 The easiest way to run Vika Chat is to download the pre-compiled executable for your operating system.
 
-1.  Go to the [**Releases**](https://github.com/Ilmars-Viksne/vika-chat/releases) page of this repository.
+1.  Go to the [**Releases**](https://github.com/your-repo/vika-chat/releases) page of this repository.
 2.  Download the `VikaChat.exe` (for Windows) or the equivalent file for your OS.
 3.  No installation is needed. Simply run the file to start the application.
 
@@ -150,16 +149,39 @@ vika-chat/
 
 The application's UI (`VikaUI`) is completely decoupled from the logic that generates chat responses. This is achieved through **Dependency Injection** and a `Protocol`.
 
-The `vika/engine.py` file defines `IConversationEngine`, which acts as an interface that any engine must follow.
+The `vika/engine.py` file defines `IConversationEngine`, which acts as a contract that any custom engine must follow. The key feature is that the engine's `get_response` method receives the **entire `Conversation` object**, giving it full access to the message history.
 
+**The Protocol:**
 ```python
 # vika/engine.py
+from .data import Conversation
+from typing import Protocol
+
 class IConversationEngine(Protocol):
-    def get_response(self, user_input: str) -> str:
+    def get_response(self, conversation: Conversation) -> str:
         ...
 ```
 
-The `VikaUI` class accepts any object that conforms to this protocol in its constructor. This makes it trivial to replace the `DemoConversationEngine` with a real one that calls an API, runs a local model, or uses any other backend.
+This context-aware design makes it possible to create powerful engines that can maintain coherent, multi-turn conversations.
+
+**Example: Creating a Custom History-Aware Engine**
+Here is how you could create a new engine that counts the messages it has received:
+```python
+# my_new_engine.py
+from vika.engine import IConversationEngine
+from vika.data import Conversation
+
+class HistoryAwareEngine(IConversationEngine):
+    def get_response(self, conversation: Conversation) -> str:
+        user_message_count = sum(1 for msg in conversation.messages if msg.role == 'user')
+        last_user_message = conversation.messages[-1].content
+        return (
+            f"I have received {user_message_count} messages from you in this chat. "
+            f"Your last message was: '{last_user_message}'"
+        )
+```
+
+You would then "plug in" this new engine by instantiating it in `scripts/run_vika.py`.
 
 ### Extensible UI
 

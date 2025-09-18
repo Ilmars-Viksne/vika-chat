@@ -765,25 +765,37 @@ class VikaUI(QMainWindow):
             self.message_input.setText(file_path)
 
     def send_message(self):
+        """
+        Adds the user's message to the active conversation, sends the full
+        conversation context to the engine, gets a response, and updates the UI.
+        """
         user_text = self.message_input.toPlainText().strip()
         if not user_text or not self.active_conversation:
             return
 
         is_new_convo = not self.active_conversation.messages
+
+        # 1. Add the user's new message to the conversation history first.
+        #    This ensures the engine sees the most up-to-date context.
         self.active_conversation.messages.append(Message(role="user", content=user_text))
         
-        assistant_response = self.conversation_engine.get_response(user_text)
+        # 2. Get response from the conversation engine by passing the entire object.
+        assistant_response = self.conversation_engine.get_response(self.active_conversation)
+        
+        # 3. Add the assistant's response to the history.
         self.active_conversation.messages.append(Message(role="assistant", content=assistant_response))
 
+        # If this was the first message, set a title for the conversation.
         if is_new_convo:
             self.active_conversation.title = ' '.join(user_text.split()[:5])
 
+        # 4. Save, refresh the UI, and clear the input.
         self.chat_manager.save_conversations()
         self.refresh_ui_lists()
         self.load_conversation_by_id(self.active_conversation.id)
         self.display_conversation(self.active_conversation)
         self.message_input.clear()
-
+        
     def on_conversation_selected(self, item: QListWidgetItem):
         convo_id = item.data(Qt.ItemDataRole.UserRole)
         if convo_id:
